@@ -7,6 +7,12 @@ import { fusionner } from './fusion.ts'
 
 export const TAG_SYNC = 'synchro-courses'
 
+/**
+ * false sur un hébergement statique (GitHub Pages) : il n'y a pas de serveur,
+ * l'application fonctionne alors en mode « local seulement ».
+ */
+export const SYNCHRO_ACTIVE = !import.meta.env.VITE_SANS_SERVEUR
+
 export type ResultatSynchro = { envoyes: number; recus: number } | 'deja-en-cours'
 
 async function synchroniserVraiment(): Promise<{ envoyes: number; recus: number }> {
@@ -17,7 +23,7 @@ async function synchroniserVraiment(): Promise<{ envoyes: number; recus: number 
     const depuis = await lireMeta('curseur', 0)
     const requete: RequeteSync = { changements: enAttente.map((e) => e.article), depuis }
 
-    const reponse = await fetch('/api/sync', {
+    const reponse = await fetch(`${import.meta.env.BASE_URL}api/sync`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(requete),
@@ -64,6 +70,7 @@ async function synchroniserVraiment(): Promise<{ envoyes: number; recus: number 
  * (dans cet onglet, un autre onglet ou le service worker) grâce à la Web Locks API.
  */
 export async function synchroniser(): Promise<ResultatSynchro> {
+  if (!SYNCHRO_ACTIVE) return { envoyes: 0, recus: 0 }
   if (!('locks' in navigator)) return synchroniserVraiment()
   return navigator.locks.request('synchro-courses', { ifAvailable: true }, async (verrou) => {
     if (!verrou) return 'deja-en-cours' as const

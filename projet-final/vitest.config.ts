@@ -1,10 +1,13 @@
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// Configuration séparée et minimale : les tests portent sur la logique pure
-// et sur Dexie (avec fake-indexeddb), sans plugin PWA ni React.
+// Tests unitaires et de composants (Vitest). Les tests de bout en bout
+// (dossier e2e/) sont lancés à part avec Playwright.
 export default defineConfig({
+  plugins: [react()],
   test: {
-    environment: 'node',
-    setupFiles: ['fake-indexeddb/auto'],
+    environment: 'node', // les tests de composants passent en jsdom avec un commentaire en tête de fichier
+    setupFiles: ['fake-indexeddb/auto', './src/test-setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

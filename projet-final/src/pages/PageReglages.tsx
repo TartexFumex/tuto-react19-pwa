@@ -6,7 +6,7 @@ import { db } from '../db.ts'
 import { useEtatSynchro } from '../hooks/useEtatSynchro.ts'
 import { useInstallation } from '../hooks/useInstallation.ts'
 import { useTheme, type ChoixTheme } from '../hooks/useTheme.ts'
-import { synchroniser } from '../sync/moteur.ts'
+import { SYNCHRO_ACTIVE, synchroniser } from '../sync/moteur.ts'
 
 function Carte({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
@@ -61,6 +61,12 @@ export function PageReglages() {
       </Carte>
 
       <Carte titre="🔄 Synchronisation">
+        {!SYNCHRO_ACTIVE && (
+          <p className="mb-3 rounded-xl bg-amber-500/15 p-3 text-sm text-amber-800 dark:text-amber-200">
+            Version de démonstration hébergée sur GitHub Pages, sans serveur : tes articles restent sur cet appareil. Pour
+            tester la synchronisation, lance le projet en local avec <code>npm run projet</code>.
+          </p>
+        )}
         <dl className="grid grid-cols-2 gap-y-1 text-sm">
           <dt className="text-texte-doux">État</dt>
           <dd>{etat?.type === 'a-jour' ? 'À jour ✓' : etat?.type === 'en-cours' ? 'En cours…' : etat?.type === 'erreur' ? `Erreur : ${etat.message}` : `${etat?.n ?? 0} en attente`}</dd>

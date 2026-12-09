@@ -12,7 +12,9 @@
     "projet": "npm run dev -w projet-final",
     "build": "npm run build -w playground && npm run build -w projet-final",
     "typecheck": "npm run typecheck -w playground && npm run typecheck -w projet-final",
-    "test": "npm run test -w projet-final"
+    "test": "npm run test -w playground && npm run test -w projet-final",
+    "test:e2e": "npm run test:e2e -w projet-final",
+    "pages": "node scripts/construire-pages.mjs"
   },
   "engines": {
     "node": ">=22.12"

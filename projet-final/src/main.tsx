@@ -15,7 +15,10 @@ const routeur = createBrowserRouter([
       { path: 'reglages', Component: PageReglages },
     ],
   },
-])
+], {
+  // Permet de publier l'application dans un sous-dossier (GitHub Pages).
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

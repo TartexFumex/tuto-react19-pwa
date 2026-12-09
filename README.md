@@ -2,10 +2,12 @@
 
 Un cours **interactif et en français** pour apprendre **React 19 avec TypeScript**, son écosystème, le **design d'interface** et la construction d'une **Progressive Web App qui fonctionne sans réseau**.
 
-- 📖 **16 leçons courtes** en deux parties : fonctionnel et design
-- 🧪 **55 exemples vivants**, chacun dans un petit fichier `.tsx` à modifier, avec des défis
-- 🎯 **106 questions de quiz** interactives avec XP, niveaux et confettis 🎉
-- 🛒 **Un projet final** complet : une liste de courses installable, offline-first et synchronisée
+- 📖 **22 leçons courtes** en trois parties : fonctionnel, design et tests automatisés
+- 🧪 **71 exemples vivants**, chacun dans un petit fichier `.tsx` à modifier, avec des défis (et des tests qui se lancent d'un clic dans la partie C)
+- 🎯 **142 questions de quiz** interactives avec XP, niveaux et confettis 🎉
+- 🛒 **Un projet final** complet : une liste de courses installable, offline-first, synchronisée et testée
+
+👉 **Version en ligne : [tartexfumex.github.io/tuto-react19-pwa](https://tartexfumex.github.io/tuto-react19-pwa/)**, avec le projet final sur [/courses/](https://tartexfumex.github.io/tuto-react19-pwa/courses/).
 
 ## Démarrer
 
@@ -50,6 +52,19 @@ Ouvre ensuite le dossier dans ton éditeur : chaque exemple affiché dans le pla
 | 05 | [🧭 UX des états](cours/B-design/05-ux-etats/README.md) | chargement, vide, erreur, toasts, annuler plutôt que confirmer |
 | 06 | [📱 UX d'une PWA](cours/B-design/06-ux-pwa/README.md) | mobile-first, installation, hors ligne, mise à jour |
 
+### 🧪 Partie C · Tests automatisés
+
+| # | Module | Au programme |
+|---|---|---|
+| 01 | [🧭 Pourquoi et quoi tester](cours/C-tests/01-pourquoi-tester/README.md) | pyramide des tests, Vitest, lire un test rouge, Arrange / Act / Assert |
+| 02 | [🧮 Tester la logique](cours/C-tests/02-tester-la-logique/README.md) | fonctions pures, reducers, matchers, `vi.fn()`, tableaux de cas, temps |
+| 03 | [🧩 Tester des composants](cours/C-tests/03-tester-des-composants/README.md) | Testing Library, `getByRole`, user-event, jest-dom, formulaires |
+| 04 | [⏳ Asynchrone et React 19](cours/C-tests/04-asynchrone-et-react-19/README.md) | `findBy`, `waitFor`, promesses pilotées, Suspense, Actions, `useOptimistic` |
+| 05 | [📴 Tester l'offline-first](cours/C-tests/05-tester-l-offline-first/README.md) | fusion, fake-indexeddb, outbox, faux serveur, simuler le réseau |
+| 06 | [🎭 Bout en bout et CI](cours/C-tests/06-e2e-et-ci/README.md) | Playwright, vrai hors ligne, mobile, axe, GitHub Actions |
+
+Les exemples de la partie C embarquent un mini-lanceur de tests ([mini-vitest.tsx](cours/C-tests/mini-vitest.tsx)) qui imite Vitest **dans le navigateur** : clique sur « ▶ Lancer les tests », casse le code, relance.
+
 ### 🛒 [Projet final : « Courses »](projet-final/README.md)
 
 Une liste de courses qui assemble tout le cours : Dexie, outbox et synchronisation avec un petit serveur Node, service worker Workbox avec Background Sync, React Router, Actions, React Compiler, Tailwind, thèmes, Motion et View Transitions.
@@ -60,7 +75,7 @@ npm run projet
 
 ## Comment suivre le cours
 
-Les deux parties peuvent se suivre **dans l'ordre** (A puis B) ou **en parallèle** (par exemple A-03 puis B-01). Pour chaque module :
+Les parties A et B peuvent se suivre **dans l'ordre** ou **en parallèle** (par exemple A-03 puis B-01). La partie C s'appuie sur les deux : garde-la pour la fin, ou picore ses modules au fil de l'eau (C-02 après A-04, C-05 après A-10…). Pour chaque module :
 
 1. 📖 lis la **leçon** et marque-la comme lue (+10 XP) ;
 2. 🧪 ouvre les **exemples**, puis relève les **défis** écrits en bas de chaque fichier ;
@@ -75,7 +90,10 @@ tuto-react19-pwa/
 ├─ cours/
 │  ├─ types.ts                    le format des quiz
 │  ├─ A-fonctionnel/NN-module/    README.md (leçon) · exemples/*.tsx · quiz.ts
-│  └─ B-design/NN-module/         idem
+│  ├─ B-design/NN-module/         idem
+│  └─ C-tests/NN-module/          idem, + mini-vitest.tsx (le lanceur de tests du navigateur)
+├─ .github/workflows/             CI : types, tests, E2E, puis publication sur GitHub Pages
+├─ scripts/construire-pages.mjs   assemble le site Pages (playground + projet final)
 ├─ playground/                    l'application du cours (Vite + React 19)
 └─ projet-final/                  la PWA « Courses »
 ```
@@ -84,7 +102,7 @@ Le playground est lui-même une petite application React : il trouve les leçons
 
 ## Versions utilisées
 
-Vérifiées en décembre 2026 : React **19.3**, TypeScript **7.0**, Vite **8.4**, React Router **8.5**, vite-plugin-pwa **2.0** (Workbox **7.4**), Dexie **4.4**, idb **8.0**, Zustand **5.1**, TanStack Query **5.108**, Motion **15.0**, Tailwind CSS **4.3**, Radix UI **1.8**, Sonner **2.0**, Vitest **5.1**, React Compiler **1.0**.
+Vérifiées en décembre 2026 : React **19.3**, TypeScript **7.0**, Vite **8.4**, React Router **8.5**, vite-plugin-pwa **2.0** (Workbox **7.4**), Dexie **4.4**, idb **8.0**, Zustand **5.1**, TanStack Query **5.108**, Motion **15.0**, Tailwind CSS **4.3**, Radix UI **1.8**, Sonner **2.0**, Vitest **5.1**, Testing Library **16.3**, Playwright **1.65**, React Compiler **1.0**.
 
 ## Commandes
 
@@ -93,7 +111,15 @@ Vérifiées en décembre 2026 : React **19.3**, TypeScript **7.0**, Vite **8.4**
 | `npm run playground` | lance le cours interactif |
 | `npm run projet` | lance le projet final (avec son API de synchronisation) |
 | `npm run typecheck` | vérifie les types de tout le dépôt |
-| `npm test` | lance les tests du projet final |
+| `npm test` | tests Vitest du playground (contenu du cours, exemples) et du projet final |
+| `npm run test:e2e` | tests de bout en bout du projet final (Playwright, Chrome) |
 | `npm run build` | construit le playground et le projet final |
+| `npm run pages` | construit le site GitHub Pages dans `_site/` |
+
+## Tests et publication
+
+Chaque push et chaque pull request lancent [le workflow GitHub Actions](.github/workflows/ci-et-pages.yml) : vérification des types, tests Vitest, tests Playwright. Sur `main`, si tout est vert, le site est publié sur GitHub Pages. Les tests du playground vérifient aussi **le cours lui-même** : chaque leçon a un titre et des objectifs, chaque lien pointe vers un fichier qui existe, chaque quiz est cohérent, chaque exemple s'affiche sans erreur, et les tests embarqués de la partie C sont tous verts.
+
+> 🔧 Pour activer la publication : *Settings › Pages › Source : **GitHub Actions***.
 
 Bon apprentissage ! 🚀

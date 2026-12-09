@@ -1,4 +1,15 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": ["src", "../cours"]
+  "include": [
+    "src",
+    "tests",
+    "../cours"
+  ],
+  "compilerOptions": {
+    "types": [
+      "vite/client",
+      "node",
+      "@testing-library/jest-dom/vitest"
+    ]
+  }
 }

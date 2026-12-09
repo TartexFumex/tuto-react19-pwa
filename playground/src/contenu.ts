@@ -39,7 +39,7 @@ export interface Module {
   exemples: Exemple[]
 }
 
-export type Partie = 'A-fonctionnel' | 'B-design'
+export type Partie = 'A-fonctionnel' | 'B-design' | 'C-tests'
 
 export const PARTIES: Record<Partie, { titre: string; sousTitre: string; emoji: string }> = {
   'A-fonctionnel': {
@@ -51,6 +51,11 @@ export const PARTIES: Record<Partie, { titre: string; sousTitre: string; emoji: 
     titre: 'Partie B · Design',
     sousTitre: 'Styles, thèmes, accessibilité, animations et UX',
     emoji: '🎨',
+  },
+  'C-tests': {
+    titre: 'Partie C · Tests automatisés',
+    sousTitre: 'Vitest, Testing Library, Playwright et intégration continue',
+    emoji: '🧪',
   },
 }
 

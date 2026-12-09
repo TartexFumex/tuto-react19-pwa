@@ -57,7 +57,7 @@ export function PageListe() {
       ) : (
         <>
           {toutPris && (
-            <motion.p initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-carte bg-emerald-500/15 p-4 text-center font-semibold text-emerald-700 dark:text-emerald-300">
+            <motion.p initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-carte bg-emerald-500/15 p-4 text-center font-semibold text-emerald-800 dark:text-emerald-300">
               🎉 Tout est dans le panier, bravo !
             </motion.p>
           )}

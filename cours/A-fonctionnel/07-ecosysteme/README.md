@@ -150,6 +150,8 @@ npx vitest        # mode watch : relance les tests à chaque sauvegarde
 
 Pour tester des composants, on ajoute `@testing-library/react` et un DOM simulé (`jsdom`), et on teste **comme un utilisateur** : `screen.getByRole('button', { name: 'Ajouter' })`, puis on clique et on vérifie ce qui s'affiche. Le projet final contient des tests Vitest de sa logique de synchronisation.
 
+> 🧪 Les tests ont toute une partie du cours : la [partie C](../../C-tests/01-pourquoi-tester/README.md) va de Vitest jusqu'aux tests de bout en bout dans un vrai navigateur, hors ligne compris.
+
 ## À retenir
 
 - React Router : routes en objets, `loader` pour charger avant d'afficher, `<Outlet>` pour l'imbrication.

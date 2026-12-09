@@ -18,7 +18,6 @@ Pour tester comme en production (service worker définitif, installation) :
 cd projet-final
 npm run build
 npm run preview         # http://localhost:4173
-npm test                # tests Vitest de la synchronisation
 ```
 
 ### Tester le hors-ligne en 1 minute
@@ -30,6 +29,24 @@ npm test                # tests Vitest de la synchronisation
 5. Ouvre l'application dans **un second navigateur** (ou une fenêtre privée) : en 30 secondes au plus, il récupère les articles. Coche un article des deux côtés hors ligne pour provoquer un **conflit** (le plus récent gagne).
 
 Regarde aussi les outils du navigateur, onglet **Application** : *Manifest*, *Service workers*, *Cache storage* et *IndexedDB → courses*.
+
+## Les tests
+
+Le projet est couvert à tous les étages de la pyramide (partie C du cours) :
+
+| Commande (dans `projet-final/`) | Ce qui est testé | Fichiers |
+|---|---|---|
+| `npm test` | fusion *last-write-wins*, outbox + synchronisation avec un serveur en mémoire (Dexie sur fake-indexeddb), formulaire et liste (Testing Library) | `src/**/*.test.ts(x)` |
+| `npm run test:watch` | la même chose, relancée à chaque sauvegarde | |
+| `npm run test:e2e` | l'appli construite dans un vrai Chrome, sur ordinateur **et** mobile : ajout, synchro, vrai hors ligne + rechargement, annulation, réglages, accessibilité (axe) | `e2e/courses.spec.ts` |
+
+Les tests E2E utilisent le Chrome installé sur ta machine (`channel: 'chrome'`). Sans Chrome, lance une fois `npx playwright install chromium` et retire `channel` de `playwright.config.ts`. Pour les rejouer pas à pas : `npx playwright test --ui`.
+
+Tous ces tests tournent dans GitHub Actions à chaque push et pull request (`.github/workflows/ci-et-pages.yml`), avant toute publication.
+
+### En ligne, sans serveur
+
+Sur GitHub Pages, il n'y a pas de serveur de synchro : le projet y est construit avec `VITE_SANS_SERVEUR=1`. Les données restent alors sur l'appareil (pastille « 📱 Local »), et tout le reste fonctionne, hors ligne compris.
 
 ## Architecture
 
@@ -109,7 +126,7 @@ Classés du plus simple au plus ambitieux. Chacun réutilise un module du cours.
 2. 🟢 **Compteur dans l'icône** : utilise l'API Badging (`navigator.setAppBadge(n)`) pour afficher le nombre d'articles restants sur l'icône installée.
 3. 🟡 **Modifier le nom** d'un article (double-clic ou appui long), avec l'action `modifier` existante.
 4. 🟡 **Réordonner** les articles au doigt avec `Reorder` de Motion (ajoute un champ `ordre`).
-5. 🟡 **Test de composant** : avec `@testing-library/react` et `jsdom`, teste que `FormulaireAjout` affiche une erreur pour un nom d'une lettre.
+5. 🟡 **Test de bout en bout** : dans `e2e/courses.spec.ts`, teste le bouton « Retirer de la liste » (les articles pris disparaissent, puis « Annuler » les fait revenir), sur ordinateur et mobile.
 6. 🟠 **Plusieurs listes** : une table `listes`, une route `/listes/:id` avec `<Link viewTransition>`, et un `listeId` sur chaque article (pense à la migration Dexie `version(2)`).
 7. 🟠 **Fusion champ par champ** : si un appareil change la quantité et l'autre coche l'article, garde les deux modifications (stocke un `modifieLe` par champ).
 8. 🔴 **Partage temps réel** : remplace l'intervalle de 30 s par des Server-Sent Events (`EventSource`) qui préviennent les clients d'un changement.

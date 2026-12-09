@@ -61,7 +61,14 @@ export function Layout() {
       </nav>
 
       <InviteMiseAJour />
-      <Toaster position="top-center" richColors closeButton offset={{ top: 72 }} mobileOffset={{ top: 72 }} />
+      <Toaster
+        position="top-center"
+        richColors
+        closeButton
+        offset={{ top: 72 }}
+        mobileOffset={{ top: 72, left: 16, right: 16 }}
+        toastOptions={{ closeButtonAriaLabel: "Fermer la notification" }}
+      />
     </div>
   )
 }

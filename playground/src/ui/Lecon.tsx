@@ -11,14 +11,16 @@ import { lien } from '../routeur.ts'
 // transforme ici en liens internes du playground.
 function convertirLien(href: string, module: Module) {
   if (/^https?:/.test(href) || href.startsWith('#')) return href
-  const { pathname } = new URL(href, `http://cours.local/${module.id}/README.md`)
-  const [partie, dossier, fichier, nom] = pathname.slice(1).split('/')
+  const { pathname } = new URL(href, `http://depot.local/cours/${module.id}/README.md`)
+  const [racine, partie, dossier, fichier, nom] = pathname.slice(1).split('/')
   const id = `${partie}/${dossier}`
-  if (fichier === 'exemples' && nom) return lien.module(id, 'exemples', nom.replace(/\.tsx$/, ''))
-  if (fichier === 'quiz.ts') return lien.module(id, 'quiz')
-  if (fichier === 'README.md' || !fichier) return lien.module(id)
-  // Autre fichier du dépôt (projet final…) : on renvoie vers GitHub.
-  return `https://github.com/TartexFumex/tuto-react19-pwa/blob/main/cours${pathname}`
+  if (racine === 'cours' && dossier && !dossier.includes('.')) {
+    if (fichier === 'exemples' && nom?.endsWith('.tsx')) return lien.module(id, 'exemples', nom.replace(/\.tsx$/, ''))
+    if (fichier === 'quiz.ts') return lien.module(id, 'quiz')
+    if (fichier === 'README.md' || !fichier) return lien.module(id)
+  }
+  // Autre fichier du dépôt (projet final, workflow…) : on renvoie vers GitHub.
+  return `https://github.com/TartexFumex/tuto-react19-pwa/blob/main${pathname}`
 }
 
 export function Lecon({ module }: { module: Module }) {
