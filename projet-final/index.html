@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover : on gère nous-mêmes les zones sûres (encoches) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Courses</title>
+    <meta name="description" content="Une liste de courses qui marche partout, même sans réseau." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f8f7ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f0d1f" media="(prefers-color-scheme: dark)" />
+    <!-- Thème appliqué avant le premier affichage : pas de flash (module B-02) -->
+    <script>
+      try {
+        const choix = localStorage.getItem('theme') ?? 'systeme'
+        const sombre = choix === 'sombre' || (choix === 'systeme' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = sombre ? 'sombre' : 'clair'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

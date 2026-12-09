@@ -1,0 +1,33 @@
+.bouton {
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.2s, box-shadow 0.2s;
+}
+.bouton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgb(109 74 255 / 25%);
+}
+.bouton:active {
+  transform: scale(0.96);
+}
+.bouton:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 3px;
+}
+
+.principal {
+  background: #6d4aff;
+  color: white;
+}
+.fantome {
+  background: transparent;
+  border-color: currentColor;
+  color: #6d4aff;
+}
+.succes {
+  background: #10b981;
+  color: white;
+}

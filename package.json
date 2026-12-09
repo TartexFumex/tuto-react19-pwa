@@ -1,0 +1,20 @@
+{
+  "name": "tuto-react19-pwa",
+  "private": true,
+  "description": "Cours React 19 + TypeScript en français : fondamentaux, écosystème, design et PWA offline-first",
+  "type": "module",
+  "workspaces": [
+    "playground",
+    "projet-final"
+  ],
+  "scripts": {
+    "playground": "npm run dev -w playground",
+    "projet": "npm run dev -w projet-final",
+    "build": "npm run build -w playground && npm run build -w projet-final",
+    "typecheck": "npm run typecheck -w playground && npm run typecheck -w projet-final",
+    "test": "npm run test -w projet-final"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
