@@ -102,8 +102,8 @@ Rappel du module A-08 : une nouvelle version du service worker **attend** que l'
 - Hors ligne = état normal : rassurer, ne rien bloquer, montrer la synchro discrètement.
 - Mise à jour : carte discrète, jamais de rechargement forcé.
 
-Tu as maintenant tout ce qu'il faut pour le **projet final** ! 🛒✨
+Tu as maintenant tout ce qu'il faut pour le **projet final** ! 🛒✨ Avant de te lancer, la **partie C** t'apprend à prouver que tout fonctionne, avec des tests automatisés.
 
 ---
 
-⬅️ [UX des états](../05-ux-etats/README.md)
+⬅️ [UX des états](../05-ux-etats/README.md) · ➡️ Partie C : [Pourquoi et quoi tester](../../C-tests/01-pourquoi-tester/README.md)

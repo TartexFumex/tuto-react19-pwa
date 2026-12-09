@@ -69,6 +69,11 @@ export function Accueil() {
           Une liste de courses installable qui fonctionne hors ligne et se synchronise toute seule. Il se
           trouve dans le dossier <code>projet-final/</code> : lance-le avec <code>npm run projet</code>.
         </p>
+        {import.meta.env.VITE_URL_PROJET && (
+          <a className="pg-bouton pg-bouton-principal" href={import.meta.env.VITE_URL_PROJET} style={{ marginTop: '1rem' }}>
+            🛒 Essayer la version en ligne
+          </a>
+        )}
       </section>
 
       <footer className="pg-pied">

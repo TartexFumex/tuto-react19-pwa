@@ -18,7 +18,11 @@ function apiDeSynchro(): Plugin {
   }
 }
 
+// Sur GitHub Pages : BASE=/tuto-react19-pwa/courses/ et VITE_SANS_SERVEUR=1 (hébergement statique).
+const base = process.env.BASE ?? '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     // React Compiler sur toute l'application (module A-06).
@@ -39,7 +43,8 @@ export default defineConfig({
         short_name: 'Courses',
         description: 'Une liste de courses qui marche partout, même sans réseau.',
         lang: 'fr',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         theme_color: '#6d4aff',
         background_color: '#f8f7ff',
@@ -48,7 +53,7 @@ export default defineConfig({
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        shortcuts: [{ name: 'Réglages', url: '/reglages', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] }],
+        shortcuts: [{ name: 'Réglages', url: `${base}reglages`, icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] }],
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],

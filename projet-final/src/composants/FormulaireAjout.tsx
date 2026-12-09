@@ -57,7 +57,7 @@ export function FormulaireAjout() {
           ＋
         </button>
       </div>
-      <fieldset className="mt-2 flex gap-1 overflow-x-auto pb-1">
+      <fieldset className="relative mt-2 flex min-w-0 gap-1 overflow-x-auto pb-1">
         <legend className="sr-only">Rayon</legend>
         {(Object.keys(RAYONS) as Rayon[]).map((r) => (
           <label

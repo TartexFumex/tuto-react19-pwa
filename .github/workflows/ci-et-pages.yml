@@ -1,0 +1,77 @@
+# Vérifie chaque push et chaque PR, puis publie le site sur GitHub Pages
+# quand la branche main est à jour et que tout est vert.
+name: CI et GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    name: Types, tests et tests de bout en bout
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Vérification des types
+        run: npm run typecheck
+      - name: Tests unitaires et de composants (Vitest)
+        run: npm test
+      # Les runners GitHub ont déjà Google Chrome : Playwright l'utilise (channel: 'chrome').
+      - name: Tests de bout en bout (Playwright)
+        run: npm run test:e2e
+      - name: Rapport Playwright en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-playwright
+          path: projet-final/playwright-report/
+          retention-days: 7
+
+  construire-pages:
+    name: Construire le site
+    needs: verifier
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/configure-pages@v6.0.0
+      - name: Construire le playground et le projet final
+        run: npm run pages
+        env:
+          BASE: /${{ github.event.repository.name }}/
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+
+  deployer:
+    name: Publier sur GitHub Pages
+    needs: construire-pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v5.0.1

@@ -63,3 +63,12 @@
     animation: none !important;
   }
 }
+
+/* Les couleurs « riches » de sonner manquent un peu de contraste (WCAG AA 4.5:1).
+   Le préfixe :root rend le sélecteur plus spécifique que celui de la librairie. */
+:root [data-sonner-toaster][data-sonner-theme='light'] {
+  --success-text: hsl(140, 100%, 22%);
+  --info-text: hsl(210, 92%, 35%);
+  --warning-text: hsl(31, 92%, 30%);
+  --error-text: hsl(360, 100%, 38%);
+}

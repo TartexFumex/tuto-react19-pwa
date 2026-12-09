@@ -4,6 +4,8 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // Chemin de publication : '/' en local, '/tuto-react19-pwa/' sur GitHub Pages (voir .github/workflows/pages.yml).
+  base: process.env.BASE ?? '/',
   plugins: [
     react(),
     // Le React Compiler n'est activé que pour les fichiers qui contiennent la

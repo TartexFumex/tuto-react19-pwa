@@ -1,5 +1,6 @@
 import { db } from './db.ts'
 import { demanderSynchro } from './sync/declencheurs.ts'
+import { SYNCHRO_ACTIVE } from './sync/moteur.ts'
 import type { Article, Rayon } from './types.ts'
 
 // Toutes les écritures passent par ici : on modifie la base locale ET on
@@ -8,7 +9,8 @@ import type { Article, Rayon } from './types.ts'
 async function enregistrer(articles: Article[]) {
   await db.transaction('rw', db.articles, db.outbox, async () => {
     await db.articles.bulkPut(articles)
-    await db.outbox.bulkAdd(articles.map((article) => ({ articleId: article.id, article })))
+    // Sans serveur (GitHub Pages), inutile de remplir l'outbox.
+    if (SYNCHRO_ACTIVE) await db.outbox.bulkAdd(articles.map((article) => ({ articleId: article.id, article })))
   })
   demanderSynchro()
 }

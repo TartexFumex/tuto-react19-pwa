@@ -1,4 +1,4 @@
-import { modules, type Module } from '../contenu.ts'
+import { modules, PARTIES, type Module } from '../contenu.ts'
 import { moduleValide, useProgression } from '../progression.ts'
 import { lien } from '../routeur.ts'
 import { Exemples } from './Exemples.tsx'
@@ -31,7 +31,7 @@ export function PageModule({ module, onglet, exemple }: Props) {
         </span>
         <div>
           <p className="pg-surtitre">
-            {module.partie === 'A-fonctionnel' ? 'Partie A · Fonctionnel' : 'Partie B · Design'} · Module{' '}
+            {PARTIES[module.partie].titre} · Module{' '}
             {module.numero}
           </p>
           <h1>{module.titre}</h1>

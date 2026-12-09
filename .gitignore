@@ -5,3 +5,6 @@ dev-dist
 *.tsbuildinfo
 .DS_Store
 projet-final/server/data.json
+test-results
+playwright-report
+_site
