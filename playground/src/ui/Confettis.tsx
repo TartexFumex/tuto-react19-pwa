@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 
-const COULEURS = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#a855f7']
+const COULEURS = ['#ffcc00', '#4cd97b', '#49c6ff', '#ff8bd1', '#ff5d5d', '#f4ecd8']
 
-// 80 petits rectangles animés en CSS (voir .pg-confetti dans styles.css).
+// 80 « pixels » animés en CSS (voir .pg-confetti dans styles.css).
 // Avec prefers-reduced-motion, l'animation est désactivée par le CSS.
 export function Confettis() {
   const morceaux = useMemo(
@@ -11,7 +11,6 @@ export function Confettis() {
         gauche: Math.random() * 100,
         delai: Math.random() * 0.6,
         duree: 1.8 + Math.random() * 1.4,
-        rotation: Math.random() * 360,
         couleur: COULEURS[i % COULEURS.length],
       })),
     [],
@@ -27,7 +26,6 @@ export function Confettis() {
             background: m.couleur,
             animationDelay: `${m.delai}s`,
             animationDuration: `${m.duree}s`,
-            rotate: `${m.rotation}deg`,
           }}
         />
       ))}

@@ -35,18 +35,14 @@ export const SEUIL_REUSSITE = 0.8
 
 export function moduleValide(id: string, scores: Record<string, number>) {
   const m = modules.find((x) => x.id === id)
-  if (!m || m.quiz.length === 0) return false
-  return (scores[id] ?? 0) / m.quiz.length >= SEUIL_REUSSITE
+  // Les traductions d'un quiz ont le même nombre de questions (vérifié par les tests).
+  const total = m?.contenu.fr.quiz.length ?? 0
+  if (total === 0) return false
+  return (scores[id] ?? 0) / total >= SEUIL_REUSSITE
 }
 
-const NIVEAUX = [
-  { xp: 0, nom: 'Curieux du DOM', emoji: '🐣' },
-  { xp: 100, nom: 'Apprenti JSX', emoji: '🧩' },
-  { xp: 250, nom: 'Dompteur de state', emoji: '🦁' },
-  { xp: 450, nom: 'Sorcier des hooks', emoji: '🧙' },
-  { xp: 700, nom: 'Architecte offline', emoji: '🏗️' },
-  { xp: 1000, nom: 'Légende React', emoji: '🏆' },
-]
+// Seuils d'XP des niveaux. Leurs noms sont dans textes.ts (niveaux[numero - 1]).
+const NIVEAUX = [0, 100, 250, 450, 700, 1000]
 
 export function calculerXp(p: Pick<Progression, 'leconsLues' | 'exemplesVus' | 'scores'>) {
   const bonnesReponses = Object.values(p.scores).reduce((a, b) => a + b, 0)
@@ -58,9 +54,8 @@ export function calculerXp(p: Pick<Progression, 'leconsLues' | 'exemplesVus' | '
 }
 
 export function niveau(xp: number) {
-  const index = NIVEAUX.findLastIndex((n) => xp >= n.xp)
-  const actuel = NIVEAUX[index]
-  const suivant = NIVEAUX[index + 1]
-  const avancement = suivant ? (xp - actuel.xp) / (suivant.xp - actuel.xp) : 1
-  return { ...actuel, suivant, avancement }
+  const index = NIVEAUX.findLastIndex((seuil) => xp >= seuil)
+  const suivant = NIVEAUX[index + 1] as number | undefined
+  const avancement = suivant !== undefined ? (xp - NIVEAUX[index]) / (suivant - NIVEAUX[index]) : 1
+  return { numero: index + 1, avancement, xpSuivant: suivant }
 }

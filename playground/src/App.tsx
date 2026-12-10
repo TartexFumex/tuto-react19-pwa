@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSynchroLangDocument, useTextes } from './i18n.ts'
 import { useRoute } from './routeur.ts'
 import { trouverModule } from './contenu.ts'
 import { Accueil } from './ui/Accueil.tsx'
@@ -8,13 +9,15 @@ import { PageModule } from './ui/PageModule.tsx'
 export default function App() {
   const route = useRoute()
   const [menuOuvert, setMenuOuvert] = useState(false)
+  const t = useTextes()
+  useSynchroLangDocument()
   const module = route.page === 'module' ? trouverModule(route.id) : undefined
 
   return (
     <div className="pg-layout" data-menu={menuOuvert ? 'ouvert' : 'ferme'}>
       <button
         className="pg-burger"
-        aria-label={menuOuvert ? 'Fermer le menu' : 'Ouvrir le menu'}
+        aria-label={menuOuvert ? t.nav.fermer : t.nav.ouvrir}
         aria-expanded={menuOuvert}
         onClick={() => setMenuOuvert((o) => !o)}
       >
