@@ -106,4 +106,4 @@ You now have everything you need for the **final project**! 🛒✨ Before divin
 
 ---
 
-⬅️ [UX of states](../05-ux-etats/README.en.md) · ➡️ Part C: [Why and what to test](../../C-tests/01-pourquoi-tester/README.md)
+⬅️ [UX of states](../05-ux-etats/README.en.md) · ➡️ Part C: [Why and what to test](../../C-tests/01-pourquoi-tester/README.en.md)

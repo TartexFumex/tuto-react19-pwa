@@ -108,6 +108,10 @@ Le playground a un sélecteur **FR / EN** en bas du menu. Les textes de l'interf
 - `quiz.en.ts` (le même nombre de questions, dans le même ordre),
 - `exemples/en/Nom.tsx` (même nom de fichier que l'exemple français).
 
+Dans la partie C, les exemples anglais passent `langue="en"` à `<LanceurDeTests>` : le bouton, le bilan et les messages d'erreur de mini-vitest sont alors en anglais.
+
+Tout le cours est traduit. Le code du projet final reste en français.
+
 Ce qui n'est pas encore traduit s'affiche en français, avec un avertissement.
 
 ## Versions utilisées

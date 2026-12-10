@@ -150,7 +150,7 @@ npx vitest        # watch mode: re-runs the tests on every save
 
 To test components, we add `@testing-library/react` and a simulated DOM (`jsdom`), and we test **like a user**: `screen.getByRole('button', { name: 'Add' })`, then click and check what is displayed. The final project contains Vitest tests of its sync logic.
 
-> 🧪 Testing has a whole part of the course: [part C](../../C-tests/01-pourquoi-tester/README.md) goes from Vitest all the way to end-to-end tests in a real browser, offline included.
+> 🧪 Testing has a whole part of the course: [part C](../../C-tests/01-pourquoi-tester/README.en.md) goes from Vitest all the way to end-to-end tests in a real browser, offline included.
 
 ## Key takeaways
 

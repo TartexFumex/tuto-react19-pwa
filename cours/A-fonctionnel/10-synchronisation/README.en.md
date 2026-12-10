@@ -155,4 +155,4 @@ The **final project** puts all of this into practice. 🎉
 
 ---
 
-⬅️ [Offline storage](../09-stockage-indexeddb/README.en.md) · ➡️ Part B: [Styling in React](../../B-design/01-styler/README.md)
+⬅️ [Offline storage](../09-stockage-indexeddb/README.en.md) · ➡️ Part B: [Styling in React](../../B-design/01-styler/README.en.md)

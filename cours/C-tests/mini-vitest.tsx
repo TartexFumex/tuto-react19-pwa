@@ -140,13 +140,17 @@ export const vi = { fn, spyOn }
 
 export class EchecAssertion extends Error {}
 
+// Langue des messages d'erreur : fixée par <LanceurDeTests langue="en" /> le temps d'une exécution.
+let langueMessages: 'fr' | 'en' = 'fr'
+const m = (fr: string, en: string) => (langueMessages === 'en' ? en : fr)
+
 function formater(v: unknown): string {
   if (v instanceof Element) {
     const texte = v.textContent?.trim().slice(0, 40)
-    return `<${v.tagName.toLowerCase()}>${texte ? ` « ${texte} »` : ''}`
+    return `<${v.tagName.toLowerCase()}>${texte ? m(` « ${texte} »`, ` "${texte}"`) : ''}`
   }
   if (typeof v === 'string') return JSON.stringify(v)
-  if (typeof v === 'function') return MARQUE_MOCK in v ? 'vi.fn()' : 'une fonction'
+  if (typeof v === 'function') return MARQUE_MOCK in v ? 'vi.fn()' : m('une fonction', 'a function')
   if (v === undefined) return 'undefined'
   if (v instanceof Error) return `Error(${JSON.stringify(v.message)})`
   try {
@@ -172,111 +176,150 @@ function estMock(v: unknown): v is Mock {
 }
 
 function estElement(v: unknown): v is HTMLElement {
-  if (!(v instanceof Element)) throw new EchecAssertion(`attendu un élément du DOM, reçu ${formater(v)}`)
+  if (!(v instanceof Element)) throw new EchecAssertion(m(`attendu un élément du DOM, reçu ${formater(v)}`, `expected a DOM element, received ${formater(v)}`))
   return true
+}
+
+function exigerMock(v: unknown, matcher: string): asserts v is Mock {
+  if (!estMock(v)) throw new EchecAssertion(m(`${matcher} attend un vi.fn()`, `${matcher} expects a vi.fn()`))
 }
 
 /** Un « matcher » renvoie [réussi ?, message si réussi alors qu'on attendait un échec (.not), message d'échec] */
 type Verdict = [boolean, string, string]
 
 function matchers(recu: unknown) {
+  const r = () => formater(recu)
   return {
-    toBe: (attendu: unknown): Verdict => [Object.is(recu, attendu), `attendu autre chose que ${formater(attendu)}`, `attendu ${formater(attendu)}, reçu ${formater(recu)}`],
-    toEqual: (attendu: unknown): Verdict => [egalProfond(recu, attendu), `attendu une valeur différente de ${formater(attendu)}`, `attendu ${formater(attendu)}\nreçu    ${formater(recu)}`],
-    toBeTruthy: (): Verdict => [Boolean(recu), `attendu une valeur « fausse », reçu ${formater(recu)}`, `attendu une valeur « vraie », reçu ${formater(recu)}`],
-    toBeFalsy: (): Verdict => [!recu, `attendu une valeur « vraie », reçu ${formater(recu)}`, `attendu une valeur « fausse », reçu ${formater(recu)}`],
-    toBeNull: (): Verdict => [recu === null, 'attendu autre chose que null', `attendu null, reçu ${formater(recu)}`],
-    toBeUndefined: (): Verdict => [recu === undefined, 'attendu une valeur définie', `attendu undefined, reçu ${formater(recu)}`],
-    toBeDefined: (): Verdict => [recu !== undefined, 'attendu undefined', 'attendu une valeur définie, reçu undefined'],
+    toBe: (attendu: unknown): Verdict => [
+      Object.is(recu, attendu),
+      m(`attendu autre chose que ${formater(attendu)}`, `expected something other than ${formater(attendu)}`),
+      m(`attendu ${formater(attendu)}, reçu ${r()}`, `expected ${formater(attendu)}, received ${r()}`),
+    ],
+    toEqual: (attendu: unknown): Verdict => [
+      egalProfond(recu, attendu),
+      m(`attendu une valeur différente de ${formater(attendu)}`, `expected a value different from ${formater(attendu)}`),
+      m(`attendu ${formater(attendu)}\nreçu    ${r()}`, `expected ${formater(attendu)}\nreceived ${r()}`),
+    ],
+    toBeTruthy: (): Verdict => [
+      Boolean(recu),
+      m(`attendu une valeur « fausse », reçu ${r()}`, `expected a falsy value, received ${r()}`),
+      m(`attendu une valeur « vraie », reçu ${r()}`, `expected a truthy value, received ${r()}`),
+    ],
+    toBeFalsy: (): Verdict => [
+      !recu,
+      m(`attendu une valeur « vraie », reçu ${r()}`, `expected a truthy value, received ${r()}`),
+      m(`attendu une valeur « fausse », reçu ${r()}`, `expected a falsy value, received ${r()}`),
+    ],
+    toBeNull: (): Verdict => [recu === null, m('attendu autre chose que null', 'expected something other than null'), m(`attendu null, reçu ${r()}`, `expected null, received ${r()}`)],
+    toBeUndefined: (): Verdict => [recu === undefined, m('attendu une valeur définie', 'expected a defined value'), m(`attendu undefined, reçu ${r()}`, `expected undefined, received ${r()}`)],
+    toBeDefined: (): Verdict => [recu !== undefined, m('attendu undefined', 'expected undefined'), m('attendu une valeur définie, reçu undefined', 'expected a defined value, received undefined')],
     toContain: (element: unknown): Verdict => {
       const ok = typeof recu === 'string' ? recu.includes(String(element)) : Array.isArray(recu) && recu.includes(element)
-      return [ok, `${formater(recu)} ne devrait pas contenir ${formater(element)}`, `${formater(recu)} devrait contenir ${formater(element)}`]
+      return [
+        ok,
+        m(`${r()} ne devrait pas contenir ${formater(element)}`, `${r()} should not contain ${formater(element)}`),
+        m(`${r()} devrait contenir ${formater(element)}`, `${r()} should contain ${formater(element)}`),
+      ]
     },
     toHaveLength: (n: number): Verdict => {
       const longueur = (recu as { length?: number })?.length
-      return [longueur === n, `longueur différente de ${n} attendue`, `longueur attendue ${n}, reçue ${longueur}`]
+      return [longueur === n, m(`longueur différente de ${n} attendue`, `expected a length other than ${n}`), m(`longueur attendue ${n}, reçue ${longueur}`, `expected length ${n}, received ${longueur}`)]
     },
-    toBeGreaterThan: (n: number): Verdict => [(recu as number) > n, `attendu ≤ ${n}, reçu ${formater(recu)}`, `attendu > ${n}, reçu ${formater(recu)}`],
-    toBeLessThan: (n: number): Verdict => [(recu as number) < n, `attendu ≥ ${n}, reçu ${formater(recu)}`, `attendu < ${n}, reçu ${formater(recu)}`],
+    toBeGreaterThan: (n: number): Verdict => [(recu as number) > n, m(`attendu ≤ ${n}, reçu ${r()}`, `expected ≤ ${n}, received ${r()}`), m(`attendu > ${n}, reçu ${r()}`, `expected > ${n}, received ${r()}`)],
+    toBeLessThan: (n: number): Verdict => [(recu as number) < n, m(`attendu ≥ ${n}, reçu ${r()}`, `expected ≥ ${n}, received ${r()}`), m(`attendu < ${n}, reçu ${r()}`, `expected < ${n}, received ${r()}`)],
     toBeCloseTo: (n: number, chiffres = 2): Verdict => [
       Math.abs((recu as number) - n) < 10 ** -chiffres / 2,
-      `attendu loin de ${n}, reçu ${formater(recu)}`,
-      `attendu ≈ ${n}, reçu ${formater(recu)}`,
+      m(`attendu loin de ${n}, reçu ${r()}`, `expected far from ${n}, received ${r()}`),
+      m(`attendu ≈ ${n}, reçu ${r()}`, `expected ≈ ${n}, received ${r()}`),
     ],
     toMatch: (motif: RegExp | string): Verdict => {
       const ok = typeof motif === 'string' ? String(recu).includes(motif) : motif.test(String(recu))
-      return [ok, `${formater(recu)} ne devrait pas correspondre à ${motif}`, `${formater(recu)} devrait correspondre à ${motif}`]
+      return [ok, m(`${r()} ne devrait pas correspondre à ${motif}`, `${r()} should not match ${motif}`), m(`${r()} devrait correspondre à ${motif}`, `${r()} should match ${motif}`)]
     },
     toThrow: (attendu?: string | RegExp): Verdict => {
-      if (typeof recu !== 'function') throw new EchecAssertion('toThrow attend une fonction : expect(() => monCode()).toThrow()')
+      if (typeof recu !== 'function')
+        throw new EchecAssertion(m('toThrow attend une fonction : expect(() => monCode()).toThrow()', 'toThrow expects a function: expect(() => myCode()).toThrow()'))
       try {
         ;(recu as () => unknown)()
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e)
         const ok = attendu === undefined || (typeof attendu === 'string' ? message.includes(attendu) : attendu.test(message))
-        return [ok, `la fonction n'aurait pas dû lever « ${message} »`, `erreur attendue ${formater(attendu)}, reçue « ${message} »`]
+        return [
+          ok,
+          m(`la fonction n'aurait pas dû lever « ${message} »`, `the function should not have thrown "${message}"`),
+          m(`erreur attendue ${formater(attendu)}, reçue « ${message} »`, `expected error ${formater(attendu)}, received "${message}"`),
+        ]
       }
-      return [false, '', "la fonction devait lever une erreur, mais elle s'est terminée normalement"]
+      return [false, '', m("la fonction devait lever une erreur, mais elle s'est terminée normalement", 'the function should have thrown, but it returned normally')]
     },
     // --- fonctions simulées ---
     toHaveBeenCalled: (): Verdict => {
-      if (!estMock(recu)) throw new EchecAssertion('toHaveBeenCalled attend un vi.fn()')
+      exigerMock(recu, 'toHaveBeenCalled')
       const n = recu.mock.calls.length
-      return [n > 0, `attendu aucun appel, reçu ${n}`, "attendu au moins un appel, mais la fonction n'a jamais été appelée"]
+      return [n > 0, m(`attendu aucun appel, reçu ${n}`, `expected no calls, received ${n}`), m("attendu au moins un appel, mais la fonction n'a jamais été appelée", 'expected at least one call, but the function was never called')]
     },
     toHaveBeenCalledTimes: (fois: number): Verdict => {
-      if (!estMock(recu)) throw new EchecAssertion('toHaveBeenCalledTimes attend un vi.fn()')
+      exigerMock(recu, 'toHaveBeenCalledTimes')
       const n = recu.mock.calls.length
-      return [n === fois, `attendu un nombre d'appels différent de ${fois}`, `attendu ${fois} appel(s), reçu ${n}`]
+      return [n === fois, m(`attendu un nombre d'appels différent de ${fois}`, `expected a call count other than ${fois}`), m(`attendu ${fois} appel(s), reçu ${n}`, `expected ${fois} call(s), received ${n}`)]
     },
     toHaveBeenCalledWith: (...args: unknown[]): Verdict => {
-      if (!estMock(recu)) throw new EchecAssertion('toHaveBeenCalledWith attend un vi.fn()')
+      exigerMock(recu, 'toHaveBeenCalledWith')
       const ok = recu.mock.calls.some((appel) => egalProfond(appel, args))
-      const appels = recu.mock.calls.map((a) => formater(a)).join(', ') || 'aucun appel'
-      return [ok, `attendu aucun appel avec ${formater(args)}`, `attendu un appel avec ${formater(args)}\nappels reçus : ${appels}`]
+      const appels = recu.mock.calls.map((a) => formater(a)).join(', ') || m('aucun appel', 'no calls')
+      return [
+        ok,
+        m(`attendu aucun appel avec ${formater(args)}`, `expected no call with ${formater(args)}`),
+        m(`attendu un appel avec ${formater(args)}\nappels reçus : ${appels}`, `expected a call with ${formater(args)}\ncalls received: ${appels}`),
+      ]
     },
     // --- éléments du DOM (comme @testing-library/jest-dom) ---
     toBeInTheDocument: (): Verdict => [
       recu instanceof Element && recu.isConnected,
-      `${formater(recu)} ne devrait pas être dans la page`,
-      `élément absent de la page (reçu ${formater(recu)})`,
+      m(`${r()} ne devrait pas être dans la page`, `${r()} should not be in the document`),
+      m(`élément absent de la page (reçu ${r()})`, `element not in the document (received ${r()})`),
     ],
     toHaveTextContent: (texte: string | RegExp): Verdict => {
       estElement(recu)
       const contenu = (recu as HTMLElement).textContent?.replace(/\s+/g, ' ').trim() ?? ''
       const ok = typeof texte === 'string' ? contenu.includes(texte) : texte.test(contenu)
-      return [ok, `le texte ne devrait pas contenir ${formater(texte)}`, `texte attendu ${formater(texte)}, reçu ${formater(contenu)}`]
+      return [
+        ok,
+        m(`le texte ne devrait pas contenir ${formater(texte)}`, `the text should not contain ${formater(texte)}`),
+        m(`texte attendu ${formater(texte)}, reçu ${formater(contenu)}`, `expected text ${formater(texte)}, received ${formater(contenu)}`),
+      ]
     },
     toHaveValue: (valeur: string | number): Verdict => {
       estElement(recu)
       const v = (recu as HTMLInputElement).value
       const ok = typeof valeur === 'number' ? Number(v) === valeur : v === valeur
-      return [ok, `valeur différente de ${formater(valeur)} attendue`, `valeur attendue ${formater(valeur)}, reçue ${formater(v)}`]
+      return [ok, m(`valeur différente de ${formater(valeur)} attendue`, `expected a value other than ${formater(valeur)}`), m(`valeur attendue ${formater(valeur)}, reçue ${formater(v)}`, `expected value ${formater(valeur)}, received ${formater(v)}`)]
     },
     toBeDisabled: (): Verdict => {
       estElement(recu)
-      return [(recu as HTMLButtonElement).matches(':disabled'), `${formater(recu)} ne devrait pas être désactivé`, `${formater(recu)} devrait être désactivé`]
+      return [(recu as HTMLButtonElement).matches(':disabled'), m(`${r()} ne devrait pas être désactivé`, `${r()} should not be disabled`), m(`${r()} devrait être désactivé`, `${r()} should be disabled`)]
     },
     toBeEnabled: (): Verdict => {
       estElement(recu)
-      return [!(recu as HTMLButtonElement).matches(':disabled'), `${formater(recu)} devrait être désactivé`, `${formater(recu)} devrait être activé`]
+      return [!(recu as HTMLButtonElement).matches(':disabled'), m(`${r()} devrait être désactivé`, `${r()} should be disabled`), m(`${r()} devrait être activé`, `${r()} should be enabled`)]
     },
     toBeChecked: (): Verdict => {
       estElement(recu)
       const el = recu as HTMLElement
       const coche = el instanceof HTMLInputElement ? el.checked : el.getAttribute('aria-checked') === 'true'
-      return [coche, `${formater(recu)} ne devrait pas être coché`, `${formater(recu)} devrait être coché`]
+      return [coche, m(`${r()} ne devrait pas être coché`, `${r()} should not be checked`), m(`${r()} devrait être coché`, `${r()} should be checked`)]
     },
     toHaveAttribute: (nom: string, valeur?: string): Verdict => {
       estElement(recu)
       const v = (recu as HTMLElement).getAttribute(nom)
       const ok = v !== null && (valeur === undefined || v === valeur)
-      return [ok, `l'attribut ${nom} ne devrait pas être présent`, `attribut ${nom}${valeur !== undefined ? `=${formater(valeur)}` : ''} attendu, reçu ${formater(v)}`]
+      const attendu = `${nom}${valeur !== undefined ? `=${formater(valeur)}` : ''}`
+      return [ok, m(`l'attribut ${nom} ne devrait pas être présent`, `attribute ${nom} should not be present`), m(`attribut ${attendu} attendu, reçu ${formater(v)}`, `expected attribute ${attendu}, received ${formater(v)}`)]
     },
     toHaveFocus: (): Verdict => [
       document.activeElement === recu,
-      `${formater(recu)} ne devrait pas avoir le focus`,
-      `${formater(recu)} devrait avoir le focus (focus actuel : ${formater(document.activeElement)})`,
+      m(`${r()} ne devrait pas avoir le focus`, `${r()} should not have focus`),
+      m(`${r()} devrait avoir le focus (focus actuel : ${formater(document.activeElement)})`, `${r()} should have focus (current focus: ${formater(document.activeElement)})`),
     ],
   }
 }
@@ -312,7 +355,7 @@ export function expect(recu: unknown) {
           }).toThrow(attendu)
           return
         }
-        throw new EchecAssertion('expect(…).rejects.toThrow : la promesse devait échouer, mais elle a réussi')
+        throw new EchecAssertion(m('expect(…).rejects.toThrow : la promesse devait échouer, mais elle a réussi', 'expect(…).rejects.toThrow: the promise should have rejected, but it resolved'))
       },
     },
     /** await expect(promesse).resolves.toBe(…) */
@@ -375,7 +418,8 @@ export interface Resultat {
 
 const DELAI_MAX = 5000
 
-export async function executer(tests: () => void): Promise<Resultat[]> {
+export async function executer(tests: () => void, langue: 'fr' | 'en' = 'fr'): Promise<Resultat[]> {
+  langueMessages = langue
   const declares = declarer(tests)
   const resultats: Resultat[] = []
   // On laisse d'abord la main au navigateur : le clic sur « Lancer » est terminé
@@ -387,7 +431,7 @@ export async function executer(tests: () => void): Promise<Resultat[]> {
       for (const bloc of t.blocs) for (const avant of bloc.avant) await avant()
       await Promise.race([
         t.fn(),
-        new Promise((_, rejeter) => setTimeout(() => rejeter(new Error(`le test a dépassé ${DELAI_MAX / 1000} s`)), DELAI_MAX)),
+        new Promise((_, rejeter) => setTimeout(() => rejeter(new Error(m(`le test a dépassé ${DELAI_MAX / 1000} s`, `the test took longer than ${DELAI_MAX / 1000} s`))), DELAI_MAX)),
       ])
       resultats.push({ chemin: t.chemin, nom: t.nom, ok: true, duree: performance.now() - debut })
     } catch (erreur) {
@@ -411,13 +455,15 @@ export async function executer(tests: () => void): Promise<Resultat[]> {
 // 6. L'interface : un bouton « Lancer » et la liste des résultats
 // ---------------------------------------------------------------------------
 
-export function LanceurDeTests({ tests, titre = 'Tests' }: { tests: () => void; titre?: string }) {
+/** langue="en" : interface et messages d'erreur en anglais (utilisé par les exemples traduits). */
+export function LanceurDeTests({ tests, titre = 'Tests', langue = 'fr' }: { tests: () => void; titre?: string; langue?: 'fr' | 'en' }) {
+  const en = langue === 'en'
   const [resultats, setResultats] = useState<Resultat[] | null>(null)
   const [enCours, setEnCours] = useState(false)
 
   async function lancer() {
     setEnCours(true)
-    setResultats(await executer(tests))
+    setResultats(await executer(tests, langue))
     setEnCours(false)
   }
 
@@ -433,7 +479,7 @@ export function LanceurDeTests({ tests, titre = 'Tests' }: { tests: () => void; 
           disabled={enCours}
           className="rounded-lg bg-violet-600 px-3 py-1.5 font-sans font-semibold text-white transition hover:bg-violet-700 disabled:opacity-60"
         >
-          {enCours ? '⏳ En cours…' : resultats ? '↻ Relancer' : '▶ Lancer les tests'}
+          {enCours ? (en ? '⏳ Running…' : '⏳ En cours…') : resultats ? (en ? '↻ Run again' : '↻ Relancer') : en ? '▶ Run the tests' : '▶ Lancer les tests'}
         </button>
       </header>
       {resultats && (
@@ -458,7 +504,10 @@ export function LanceurDeTests({ tests, titre = 'Tests' }: { tests: () => void; 
             role="status"
             className={`px-3 py-2 font-sans font-semibold ${echecs ? 'bg-rose-500/15 text-rose-800 dark:text-rose-200' : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'}`}
           >
-            {echecs ? '🔴' : '🟢'} {reussis} réussi{reussis > 1 ? 's' : ''}, {echecs} échoué{echecs > 1 ? 's' : ''}
+            {echecs ? '🔴' : '🟢'}{' '}
+            {en
+              ? `${reussis} passed, ${echecs} failed`
+              : `${reussis} réussi${reussis > 1 ? 's' : ''}, ${echecs} échoué${echecs > 1 ? 's' : ''}`}
           </p>
         </>
       )}
