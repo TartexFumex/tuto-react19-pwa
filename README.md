@@ -100,6 +100,20 @@ tuto-react19-pwa/
 
 Le playground est lui-même une petite application React : il trouve les leçons, exemples et quiz avec `import.meta.glob` (`playground/src/contenu.ts`), suit ta progression avec un store Zustand persisté, et gère son thème comme dans le module B-02. N'hésite pas à lire son code !
 
+### Version anglaise
+
+Le playground a un sélecteur **FR / EN** en bas du menu. Les textes de l'interface sont dans `playground/src/textes.ts`. Pour traduire un module, on ajoute à côté des fichiers français :
+
+- `README.en.md` (la leçon, avec `🎯 **Objectives**`),
+- `quiz.en.ts` (le même nombre de questions, dans le même ordre),
+- `exemples/en/Nom.tsx` (même nom de fichier que l'exemple français).
+
+Dans la partie C, les exemples anglais passent `langue="en"` à `<LanceurDeTests>` : le bouton, le bilan et les messages d'erreur de mini-vitest sont alors en anglais.
+
+Tout le cours est traduit. Le code du projet final reste en français.
+
+Ce qui n'est pas encore traduit s'affiche en français, avec un avertissement.
+
 ## Versions utilisées
 
 Vérifiées en décembre 2026 : React **19.3**, TypeScript **7.0**, Vite **8.4**, React Router **8.5**, vite-plugin-pwa **2.0** (Workbox **7.4**), Dexie **4.4**, idb **8.0**, Zustand **5.1**, TanStack Query **5.108**, Motion **15.0**, Tailwind CSS **4.3**, Radix UI **1.8**, Sonner **2.0**, Vitest **5.1**, Testing Library **16.3**, Playwright **1.65**, React Compiler **1.0**.

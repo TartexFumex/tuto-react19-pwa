@@ -8,27 +8,41 @@ const RACINE_COURS = resolve(dirname(fileURLToPath(import.meta.url)), '../../cou
 
 describe('le cours', () => {
   it('contient des modules dans chaque partie', () => {
-    for (const partie of Object.keys(PARTIES)) {
+    for (const partie of PARTIES) {
       expect(modules.filter((m) => m.partie === partie).length, partie).toBeGreaterThan(0)
     }
   })
 
   it('numérote les modules sans trou dans chaque partie', () => {
-    for (const partie of Object.keys(PARTIES)) {
+    for (const partie of PARTIES) {
       const numeros = modules.filter((m) => m.partie === partie).map((m) => Number(m.numero))
       expect(numeros).toEqual(numeros.map((_, i) => i + 1))
     }
   })
 })
 
-describe.each(modules.map((m) => [m.id, m] as const))('module %s', (_id, module) => {
+// Chaque module est vérifié en français et, s'il est traduit, en anglais.
+const versions = modules.flatMap((m) =>
+  (['fr', 'en'] as const).flatMap((langue) => {
+    const contenu = m.contenu[langue]
+    return contenu ? [[`${m.id} (${langue})`, { ...m, ...contenu, langue }] as const] : []
+  }),
+)
+
+const MARQUEUR_OBJECTIFS = { fr: '🎯 **Objectifs**', en: '🎯 **Objectives**' }
+
+describe.each(versions)('module %s', (_id, module) => {
   it('a un titre au format « # NN · emoji Titre »', () => {
     expect(module.lecon.split('\n')[0]).toMatch(new RegExp(`^# ${module.numero} · \\S+ .+`))
     expect(module.titre.length).toBeGreaterThan(3)
   })
 
   it('annonce ses objectifs', () => {
-    expect(module.lecon).toContain('🎯 **Objectifs**')
+    expect(module.lecon).toContain(MARQUEUR_OBJECTIFS[module.langue])
+  })
+
+  it('a un quiz du même nombre de questions dans chaque langue', () => {
+    expect(module.quiz.length).toBe(module.contenu.fr.quiz.length)
   })
 
   it('a des liens relatifs qui pointent vers des fichiers existants', () => {

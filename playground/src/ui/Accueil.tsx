@@ -1,61 +1,64 @@
-import { modules, PARTIES, type Partie } from '../contenu.ts'
-import { calculerXp, moduleValide, niveau, useProgression } from '../progression.ts'
+import { contenuDe, modules, PARTIES } from '../contenu.ts'
+import { useLangue, useTextes } from '../i18n.ts'
+import { calculerXp, moduleValide, useProgression } from '../progression.ts'
 import { lien } from '../routeur.ts'
+import { couleurMonde } from './Navigation.tsx'
 
 export function Accueil() {
+  const t = useTextes()
+  const langue = useLangue((s) => s.langue)
   const progression = useProgression()
   const xp = calculerXp(progression)
-  const n = niveau(xp)
   const valides = modules.filter((m) => moduleValide(m.id, progression.scores)).length
-  const prochain =
-    modules.find((m) => !moduleValide(m.id, progression.scores)) ?? modules[0]
+  const prochain = modules.find((m) => !moduleValide(m.id, progression.scores)) ?? modules[0]
 
   return (
     <div className="pg-accueil">
       <header className="pg-hero">
-        <p className="pg-surtitre">Cours interactif · TypeScript · 100 % en français</p>
+        <p className="pg-surtitre">{t.accueil.surtitre}</p>
         <h1>
-          Apprends <span className="pg-degrade">React 19</span> en construisant une PWA qui marche
-          même sans réseau
+          {t.accueil.titreAvant}
+          <span className="pg-or">React 19</span>
+          {t.accueil.titreApres}
         </h1>
-        <p>
-          Chaque module contient une leçon courte, des exemples vivants que tu peux modifier dans ton
-          éditeur, et un quiz pour gagner de l'XP. Valide un module en obtenant au moins 80 % au quiz.
-        </p>
+        <p>{t.accueil.intro}</p>
         <div className="pg-hero-actions">
           <a className="pg-bouton pg-bouton-principal" href={lien.module(prochain.id)}>
-            {valides === 0 ? '🚀 Commencer' : `▶️ Continuer : ${prochain.titre}`}
+            ▶ {valides === 0 && !progression.leconsLues[prochain.id] ? t.accueil.commencer : t.accueil.continuer(`${prochain.partie[0]}-${prochain.numero}`)}
           </a>
-          <span className="pg-badge">
-            {n.emoji} {n.nom} · {xp} XP · {valides}/{modules.length} modules validés
+          <span className="pg-start" aria-hidden>
+            {t.accueil.start}
+            <span className="pg-clignote">_</span>
           </span>
         </div>
+        <p className="pg-badge">{t.accueil.statut(xp, valides, modules.length)}</p>
       </header>
 
-      {(Object.keys(PARTIES) as Partie[]).map((partie) => (
-        <section key={partie} className="pg-partie">
+      {PARTIES.map((partie) => (
+        <section key={partie} className="pg-partie" style={couleurMonde(partie)}>
           <h2>
-            {PARTIES[partie].emoji} {PARTIES[partie].titre}
+            {t.parties[partie].court} · {t.parties[partie].titre}
           </h2>
-          <p>{PARTIES[partie].sousTitre}</p>
+          <p>{t.parties[partie].sousTitre}</p>
           <div className="pg-cartes">
             {modules
               .filter((m) => m.partie === partie)
               .map((m) => {
                 const valide = moduleValide(m.id, progression.scores)
                 const score = progression.scores[m.id]
+                const { titre, quiz } = contenuDe(m, langue)
+                const etat = valide ? 'valide' : m === prochain ? 'courant' : 'afaire'
                 return (
-                  <a key={m.id} href={lien.module(m.id)} className="pg-carte" data-valide={valide || undefined}>
-                    <span className="pg-carte-emoji" aria-hidden>
-                      {m.emoji}
+                  <a key={m.id} href={lien.module(m.id)} className="pg-carte pg-px" data-etat={etat}>
+                    <span className="pg-carte-haut">
+                      {m.numero}
+                      <small>{t.accueil.etats[etat]}</small>
                     </span>
-                    <span className="pg-carte-numero">Module {m.numero}</span>
-                    <strong>{m.titre}</strong>
+                    <strong>{titre}</strong>
                     <span className="pg-carte-meta">
-                      {m.exemples.length} exemple{m.exemples.length > 1 ? "s" : ""} · {m.quiz.length} questions
-                      {score !== undefined && ` · meilleur score ${score}/${m.quiz.length}`}
+                      {t.accueil.meta(m.exemples.length, quiz.length)}
+                      {score !== undefined && ` · ${t.accueil.meilleur(score, quiz.length)}`}
                     </span>
-                    {valide && <span className="pg-tampon">Validé ✅</span>}
                   </a>
                 )
               })}
@@ -63,15 +66,12 @@ export function Accueil() {
         </section>
       ))}
 
-      <section className="pg-partie">
-        <h2>🛒 Projet final</h2>
-        <p>
-          Une liste de courses installable qui fonctionne hors ligne et se synchronise toute seule. Il se
-          trouve dans le dossier <code>projet-final/</code> : lance-le avec <code>npm run projet</code>.
-        </p>
+      <section className="pg-partie" style={couleurMonde('B-design')}>
+        <h2>{t.accueil.projetTitre}</h2>
+        <p>{t.accueil.projetTexte}</p>
         {import.meta.env.VITE_URL_PROJET && (
-          <a className="pg-bouton pg-bouton-principal" href={import.meta.env.VITE_URL_PROJET} style={{ marginTop: '1rem' }}>
-            🛒 Essayer la version en ligne
+          <a className="pg-bouton pg-bouton-principal" href={import.meta.env.VITE_URL_PROJET}>
+            ▶ {t.accueil.projetBouton}
           </a>
         )}
       </section>
@@ -80,10 +80,10 @@ export function Accueil() {
         <button
           className="pg-lien-discret"
           onClick={() => {
-            if (confirm('Effacer toute ta progression ?')) progression.reinitialiser()
+            if (confirm(t.accueil.confirmer)) progression.reinitialiser()
           }}
         >
-          Réinitialiser ma progression
+          {t.accueil.reinitialiser}
         </button>
       </footer>
     </div>
