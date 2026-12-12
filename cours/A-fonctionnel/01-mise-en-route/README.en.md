@@ -43,6 +43,16 @@ npm install
 npm run dev
 ```
 
+> 💬 **create-vite asks you 3 questions** (version 9.4):
+>
+> | Question | What it means | For this course |
+> |---|---|---|
+> | *Which linter to use?* | The tool that spots mistakes in your code. **Oxlint** (the default) is very fast, **ESLint** is the classic. | **ESLint**: module [A-06](../06-react-compiler/README.en.md) uses its React Hooks plugin. |
+> | *Add Vite DevTools?* | An inspection panel for Vite, active only in development (still at version 0.x). | Your choice, no effect on the course. |
+> | *Install with npm and start now?* | Runs `npm install` then `npm run dev` for you. | **Yes**. You can then skip `npm install` and `npm run dev` above. |
+>
+> To answer everything up front, with no questions: `npm create vite@latest my-app -- --template react-ts --eslint --no-devtools --immediate`
+
 What gets created:
 
 ```
