@@ -1,6 +1,6 @@
 import { contenuDe, modules, PARTIES } from '../contenu.ts'
 import { useLangue, useTextes } from '../i18n.ts'
-import { calculerXp, moduleValide, useProgression } from '../progression.ts'
+import { moduleValide, useProgression } from '../progression.ts'
 import { lien } from '../routeur.ts'
 import { couleurMonde } from './Navigation.tsx'
 
@@ -8,30 +8,23 @@ export function Accueil() {
   const t = useTextes()
   const langue = useLangue((s) => s.langue)
   const progression = useProgression()
-  const xp = calculerXp(progression)
   const valides = modules.filter((m) => moduleValide(m.id, progression.scores)).length
   const prochain = modules.find((m) => !moduleValide(m.id, progression.scores)) ?? modules[0]
 
   return (
     <div className="pg-accueil">
       <header className="pg-hero">
-        <p className="pg-surtitre">{t.accueil.surtitre}</p>
         <h1>
           {t.accueil.titreAvant}
           <span className="pg-or">React 19</span>
           {t.accueil.titreApres}
         </h1>
-        <p>{t.accueil.intro}</p>
+        <p>{t.accueil.sousTitre(modules.length)}</p>
         <div className="pg-hero-actions">
           <a className="pg-bouton pg-bouton-principal" href={lien.module(prochain.id)}>
             ▶ {valides === 0 && !progression.leconsLues[prochain.id] ? t.accueil.commencer : t.accueil.continuer(`${prochain.partie[0]}-${prochain.numero}`)}
           </a>
-          <span className="pg-start" aria-hidden>
-            {t.accueil.start}
-            <span className="pg-clignote">_</span>
-          </span>
         </div>
-        <p className="pg-badge">{t.accueil.statut(xp, valides, modules.length)}</p>
       </header>
 
       {PARTIES.map((partie) => (
@@ -39,7 +32,6 @@ export function Accueil() {
           <h2>
             {t.parties[partie].court} · {t.parties[partie].titre}
           </h2>
-          <p>{t.parties[partie].sousTitre}</p>
           <div className="pg-cartes">
             {modules
               .filter((m) => m.partie === partie)

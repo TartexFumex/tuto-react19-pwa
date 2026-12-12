@@ -43,7 +43,6 @@ export function Navigation({ moduleCourant, onNaviguer }: { moduleCourant?: stri
           ))}
         </div>
         <small>
-          {n.xpSuivant !== undefined && `${t.nav.prochain(t.niveaux[n.numero], n.xpSuivant)} · `}
           {t.nav.compteur(valides, modules.length)}
         </small>
       </div>
