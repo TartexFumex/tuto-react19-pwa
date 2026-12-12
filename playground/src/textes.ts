@@ -45,7 +45,7 @@ const fr = {
   module: {
     surtitre: (partie: string, n: string) => `${partie} · niveau ${n}`,
     valide: 'Clear !',
-    onglets: { lecon: 'Leçon', exemples: (n: number) => `Exemples (${n})`, quiz: (n: number) => `Boss (${n})` },
+    onglets: { lecon: 'Leçon', exemples: (n: number) => `Exemples (${n})`, duo: (n: number) => `Leçon + exemples (${n})`, quiz: (n: number) => `Boss (${n})` },
     pasTraduit: 'Ce module n’est pas encore traduit : il s’affiche dans sa langue d’origine.',
   },
   lecon: {
@@ -130,7 +130,7 @@ const en: Textes = {
   module: {
     surtitre: (partie, n) => `${partie} · level ${n}`,
     valide: 'Clear!',
-    onglets: { lecon: 'Lesson', exemples: (n) => `Examples (${n})`, quiz: (n) => `Boss (${n})` },
+    onglets: { lecon: 'Lesson', exemples: (n) => `Examples (${n})`, duo: (n) => `Lesson + examples (${n})`, quiz: (n) => `Boss (${n})` },
     pasTraduit: 'This module has not been translated yet: it is shown in French.',
   },
   lecon: {
