@@ -55,7 +55,6 @@ export function PageModule({ module, onglet, exemple }: Props) {
           {module.numero}
         </span>
         <div>
-          <p className="pg-surtitre">{t.module.surtitre(t.parties[module.partie].court, module.numero)}</p>
           <h1>{contenu.titre}</h1>
         </div>
         {moduleValide(module.id, scores) && <span className="pg-tampon">{t.module.valide}</span>}

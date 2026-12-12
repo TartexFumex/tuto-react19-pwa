@@ -33,7 +33,7 @@ export function QuizInteractif({ module, quiz }: { module: Module; quiz: Quiz })
         </p>
         <h2>{score === total ? t.quiz.sansFaute : reussi ? t.quiz.valide : t.quiz.effort}</h2>
         <p>
-          {reussi ? t.quiz.gain(score * 10) : t.quiz.seuil(Math.ceil(total * SEUIL_REUSSITE))}
+          {reussi ? t.quiz.gain(score * 10) : t.quiz.seuil(Math.ceil(total * SEUIL_REUSSITE), total)}
           {meilleur !== undefined && t.quiz.meilleur(meilleur, total)}
         </p>
         <div className="pg-hero-actions">
@@ -108,7 +108,7 @@ export function QuizInteractif({ module, quiz }: { module: Module; quiz: Quiz })
       </div>
       {repondu && (
         <div className="pg-feedback" data-etat={juste ? 'juste' : 'faux'} role="status">
-          <strong>{juste ? t.quiz.bravo[index % t.quiz.bravo.length] : t.quiz.oups[index % t.quiz.oups.length]}</strong>
+          <strong>{juste ? t.quiz.juste : t.quiz.rate}</strong>
           <p>{q.explication}</p>
           <button className="pg-bouton pg-bouton-principal" onClick={suivante} autoFocus>
             {index + 1 < total ? `${t.quiz.suivante} ▸` : `${t.quiz.score} ▸`}
