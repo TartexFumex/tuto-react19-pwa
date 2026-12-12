@@ -85,7 +85,7 @@ createRoot(document.getElementById('root')!).render(
 
 ## Utiliser ce cours
 
-À la racine du dépôt :
+Pour lancer le cours en local, à la racine du dépôt du cours :
 
 ```bash
 npm install          # installe le playground et le projet final
